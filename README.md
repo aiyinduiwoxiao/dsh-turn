@@ -165,20 +165,21 @@ window.postMessage({ type: "dsh-jump:goto", turn: 5 }, location.origin);
   - 有界调试缓冲 `window.__DSH_JUMP_DEBUG__`。
 - **可调常量**：都在 `lib/client.js` 顶部（阈值、延迟、冷却、HUD 时长等）。
 
-## 安装状态
+## 安装与发布状态
 
-已用 `link:` 方式加入 `~/.dsh/profiles/web/package.json` 的依赖与 `dsh.profile.bundles`，
-并在 Web 的“插件”页启用。新开/刷新的页面会直接加载；插件管理器里可以随时关掉。
+**暂缓在 npm 发布**：本项目目前没有发布到 npm。npm 已不再允许新配置 Authenticator App（TOTP），2FA 只支持 WebAuthn 安全密钥或通行密钥；这对没有硬件密钥、使用 Linux 或旧设备的用户存在使用门槛，相关社区讨论见 [feedback on announced plan to kill TOTP](https://github.com/orgs/community/discussions/174505) 和 [Why is npm getting rid of TOTP as 2FA authentication method?](https://github.com/orgs/community/discussions/178148)，规则见 [About two-factor authentication](https://docs.npmjs.com/about-two-factor-authentication)。npm 也计划在 2027 年 1 月停用可绕过 2FA 的直接发布 token。因此先通过 Gitee 直接分发，等有合适且低门槛的发布方式后再考虑 npm。
 
-如果要在别的 profile 或别的机器上安装：
+主仓库：[Gitee dsh-turn](https://gitee.com/ljyzp/dsh-turn)
 
-```bash
-# 在 profile 目录中把本包作为 link 依赖安装
-pnpm add "link:/absolute/path/to/dsh-jump"
+在 DSH Web 中安装：左侧「插件」→「添加插件」，填入：
 
-# 然后把包名加入 package.json 的 dsh.profile.bundles
-# 再在 Web 的“插件”页启用，或重启 DSH
+```text
+git+https://gitee.com/ljyzp/dsh-turn.git#master
 ```
+
+安装后启用插件即可。如果希望插件页把新版本识别为可更新，请改用固定到 40 位 commit 的地址（`git+https://gitee.com/ljyzp/dsh-turn.git#<完整 commit>`）；后续可以通过自定义插件索引分发带版本号的新 commit。
+
+开发环境也可以用 `link:` 方式把本包加入 `~/.dsh/profiles/web/package.json` 的依赖与 `dsh.profile.bundles`，再在插件页启用。
 
 ## 已知边界
 

@@ -3,6 +3,8 @@
 Copyright (C) 2026 刘俊彦（字镇朴）  
 许可：GNU Affero General Public License v3.0 或更高版本（AGPL-3.0-or-later），完整条款见 [LICENSE](LICENSE)。
 
+仓库：<https://gitee.com/ljyzp/dsh-turn>
+
 
 按住鼠标左键或中键再推滚轮，按“对话轮”前进/后退；按住约 0.5 秒（或单击后稍等）还会在会话右侧显示可点击的轮次目录。
 上栏同时提供一个“目标电梯”：显示当前/目标轮和目标标题，支持输入或悬浮滚轮设定目标，并直接跳到已加载或未加载的轮次。

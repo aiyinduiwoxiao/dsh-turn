@@ -4,6 +4,14 @@
   "license": "AGPL-3.0-or-later",
   "author": "刘俊彦（字镇朴）",
   "description": "DSH Turn: DSH Web session/turn deep links plus LMB/middle-button wheel stepping, turn directory, and target elevator.",
+  "repository": {
+    "type": "git",
+    "url": "https://gitee.com/ljyzp/dsh-turn.git"
+  },
+  "homepage": "https://gitee.com/ljyzp/dsh-turn",
+  "bugs": {
+    "url": "https://gitee.com/ljyzp/dsh-turn/issues"
+  },
   "type": "module",
   "main": "lib/index.js",
   "exports": {

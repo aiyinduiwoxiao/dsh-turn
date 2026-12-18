@@ -6,7 +6,7 @@ Copyright (C) 2026 刘俊彦（字镇朴）
 仓库：<https://gitee.com/ljyzp/dsh-turn>
 
 
-按住鼠标左键或中键再推滚轮，按“对话轮”前进/后退；按住约 0.5 秒（或单击后稍等）还会在会话右侧显示可点击的轮次目录。
+按住鼠标左键或中键再推滚轮，按“对话轮”前进/后退；默认“半步”会在每轮正文开头也停一次。按住约 0.5 秒（或单击后稍等）还会在会话右侧显示可点击的轮次目录。
 上栏同时提供一个“目标电梯”：显示当前/目标轮和目标标题，支持输入或悬浮滚轮设定目标，并直接跳到已加载或未加载的轮次。
 
 这是给 DeepSeek Harness Web 客户端用的一个浏览器端插件（Host 侧只是一个空挂载点），
@@ -18,8 +18,9 @@ Copyright (C) 2026 刘俊彦（字镇朴）
 | 操作 | 行为 |
 | --- | --- |
 | 普通滚轮 | 保持原生像素滚动，不受影响 |
-| 按住左键或中键 + 滚轮向下 | 跳到下一轮的起点 |
-| 按住左键或中键 + 滚轮向上 | 跳到上一轮的起点 |
+| 按住左键或中键 + 滚轮向下 | 跳到下一步：默认依次经过轮次起点、该轮正文开头、下一轮起点 |
+| 按住左键或中键 + 滚轮向上 | 跳到上一步（反向经过正文开头和轮次起点） |
+| 目录标题栏“半步” | 开关正文开头的停靠：开启时一轮两步，关闭后一轮一步；保存在浏览器本地 |
 | 已在第一轮继续向上 | 滚到会话顶部 |
 | 已在最后一轮继续向下 | 滚到会话底部 |
 | 单击会话区，等约 0.5 秒 | 打开右侧轮次目录 |
@@ -32,6 +33,13 @@ Copyright (C) 2026 刘俊彦（字镇朴）
 | 悬停上栏“目标”数字 + 滚轮 | 目标 ±1，停约 250ms 后前往 |
 | 单击上栏目标数字 | 选中编辑；Enter 或失焦后前往，Esc 取消 |
 | 目标轮次尚未加载 | 优先驱动右侧轨道的“加载并跳转”，必要时逐页兜底 |
+
+默认开启的“半步”把每轮分成两个停靠点：轮次起点（有用户/steering 输入时停在该输入行）和
+**正文开头**（该轮最后一条可见助手回复，即 `data-chat-flow-kind="assistant-step"` 且
+`data-chat-group-part="response"` 的行开头）。没有可见回复的轮次只有轮次起点；
+落在正文开头时 HUD 显示“第 N 轮 · 正文”。目录、上栏目标电梯和外部 `goto` 仍定位到
+轮次起点，半步只影响按住左键/中键的滚轮手势。切换选项会立即让下一次滚轮重新收集停靠点。
+选项保存在浏览器 `localStorage` 的 `dsh-turn:halfStep`（`1` 开 / `0` 关），默认开启。
 
 按住左键或中键滚动时，会话区右侧会短暂显示 `第 N 轮`（会话内绝对轮次号）；目录打开时 HUD 让位给目录。
 所有跳转（手势、目录、目标电梯、外部 API）都是**直接设置 `scrollTop`**，不做 smooth 滚动；
@@ -91,25 +99,27 @@ Copyright (C) 2026 刘俊彦（字镇朴）
 
 ```js
 // 1) 直接调用
-window.__DSH_JUMP__.goto(5);
+window.__DSH_TURN__.goto(5);
 
 // 2) CustomEvent（同页面脚本 / 开发者工具）
-window.dispatchEvent(new CustomEvent("dsh-jump:goto", {
+window.dispatchEvent(new CustomEvent("dsh-turn:goto", {
   detail: { turn: 5 }
 }));
 
 // 3) 同源页面或 opener 发送 postMessage
-window.postMessage({ type: "dsh-jump:goto", turn: 5 }, location.origin);
+window.postMessage({ type: "dsh-turn:goto", turn: 5 }, location.origin);
 ```
 
 - URL 参数：`?session=<id>&dsh-turn=5`，先等会话切过去，再等卷轴出现并跳轮；
 - 可选 `&dsh-seq=240`：先让目标会话 `loadThrough(240)` 精确加载，再跳轮，避免旧轮被迫加载整段历史；
 - 也支持 `#dsh-turn=5`；`?session=` 只会从查询参数读取；
-- 状态：有 `?session=` 时，`window.__DSH_JUMP_SESSION__` 暴露 `{ target, current, ready, at }`；
-- 状态事件：`dsh-jump:state`，`detail = { turn, currentTurn, status, at }`，`status` 为 `requested` / `arrived`；
-- `window.__DSH_JUMP__.currentTurn()` 返回当前阅读轮，`targetTurn()` 返回目标轮，`jumping()` 返回是否在跳转中；
+- 状态：有 `?session=` 时，`window.__DSH_TURN_SESSION__` 暴露 `{ target, current, ready, at }`；
+- 状态事件：`dsh-turn:state`，`detail = { turn, currentTurn, status, at }`，`status` 为 `requested` / `arrived`；
+- `window.__DSH_TURN__.currentTurn()` 返回当前阅读轮，`targetTurn()` 返回目标轮，`jumping()` 返回是否在跳转中；
+- `window.__DSH_TURN__.halfStep()` 返回半步开关，`setHalfStep(true/false)` 修改并持久化它；
 - `postMessage` 只接受同一窗口、同源或 `window.opener` 发来的消息，其他来源忽略；
 - 地址栏同步只写 `session`，不会删除 `dsh-turn`、`dsh-seq` 或其他查询参数。
+- **兼容旧名称**：`window.__DSH_JUMP__`、`window.__DSH_JUMP_SESSION__`、`window.__DSH_JUMP_DEBUG__` 仍作为上方对应对象的别名暴露；事件与 `postMessage` 同时接受 `dsh-jump:goto`，状态事件也同时派发 `dsh-jump:state`。新代码请使用 `__DSH_TURN__*` 与 `dsh-turn:*`。内部 CSS 类名和 data 属性已改为 `dsh-turn-*` / `data-dsh-turn-*`，如需沿用旧选择器请同步更新。
 
 ## 加载期间的滚动
 
@@ -121,7 +131,7 @@ window.postMessage({ type: "dsh-jump:goto", turn: 5 }, location.origin);
 如果加载后直接落到顶部、没有经过“接近”阈值的滚动过程，插件会在冷却结束后主动补一次检查，
 所以不会因为缺少 scroll 事件而停在按钮前；连续最多自动补 3 页。
 
-按住左键或中键开始滚动后，插件会清空已有选区并临时禁用会话区文字选择（`data-dsh-jump-gesture`），
+按住左键或中键开始滚动后，插件会清空已有选区并临时禁用会话区文字选择（`data-dsh-turn-gesture`），
 松开左键即恢复；普通拖动选择文本不会触发目录（移动超过 8px 会取消点击计时）。
 
 ## 右侧轨道
@@ -141,8 +151,8 @@ window.postMessage({ type: "dsh-jump:goto", turn: 5 }, location.origin);
 本目录是第 2 种：
 
 - `lib/index.js`：Host 侧空入口，只负责让 `dsh.client` 出现在模块图里；
-- `lib/client.js`：浏览器侧手势、HUD、轮次目录、选区处理，以及目录展开时让位轨道的 CSS；
-- 外部接口：`window.__DSH_JUMP__`、`dsh-jump:goto` 事件、`postMessage`、`?dsh-turn=`；
+- `lib/client.js`：浏览器侧手势、半步停靠、HUD、轮次目录、选区处理，以及目录展开时让位轨道的 CSS；
+- 外部接口：`window.__DSH_TURN__`、`dsh-turn:goto` 事件、`postMessage`、`?dsh-turn=`；
 - `cordis.patch.yml`：作为 bundle 被 profile 引用时插入 Host 入口。
 
 ## 现在的形式
@@ -154,6 +164,7 @@ window.postMessage({ type: "dsh-jump:goto", turn: 5 }, location.origin);
 - **不碰核心**：不注册 Host 服务/工具/模型可见能力，只在浏览器里监听事件、注入少量 CSS 和节点。
 - **浏览器侧组件**：
   - 轮次手势：按住左键 + 滚轮，兼容像素/行模式，维护轮次锚点；
+  - 半步停靠：默认在每轮正文开头多停一次，目录标题栏可开关并持久化；
   - 右侧轮次目录：首次上滚/单击/按住打开，当前轮高亮，点击跳转；
   多行连续点击，窗口 blur 与子元素 blur 已区分；
 - 上栏目标电梯：当前/目标/标题、输入编辑、悬浮滚轮、DSH 轨道直达；
@@ -162,7 +173,7 @@ window.postMessage({ type: "dsh-jump:goto", turn: 5 }, location.origin);
   - 选区拦截：手势期间清空并临时禁用文字选择；
   - 历史提前加载：距顶部 1.6 屏、180ms/`scrollend`、900ms 冷却，流式回合暂停；
   - 覆盖层/多卷轴解析，以及加载重渲染后的卷轴重绑定；
-  - 有界调试缓冲 `window.__DSH_JUMP_DEBUG__`。
+  - 有界调试缓冲 `window.__DSH_TURN_DEBUG__`。
 - **可调常量**：都在 `lib/client.js` 顶部（阈值、延迟、冷却、HUD 时长等）。
 
 ## 安装与发布状态
@@ -193,7 +204,9 @@ git+https://gitee.com/ljyzp/dsh-turn.git#master
 - **依赖 DSH 的稳定 DOM 标记**：`[data-conversation-scroll]`、`[data-chat-turn]`、
   `data-chat-flow-kind`，以及右侧宽度调整线的 `[data-side="right"]`。这些标记变化时需要同步更新插件。
 - **轨道/目录的 aria-label**：目前匹配中文“轮次导航”和英文“Turn navigation”；新增语言时需要补选择器。
-- **没有设置项**：延迟、阈值、是否自动隐藏目录都写在 `lib/client.js` 顶部；要调整直接改常量。
+- **只有一个本地选项**：滚轮“半步”开关保存在浏览器 `localStorage` 的 `dsh-turn:halfStep`
+  （默认开启，也可用目录标题栏按钮或 `window.__DSH_TURN__.setHalfStep()` 切换）；延迟、阈值、
+  是否自动隐藏目录仍写在 `lib/client.js` 顶部。目录、目标电梯和外部跳转始终落到轮次起点。
 
 ## 活动会话观察
 
@@ -203,9 +216,9 @@ git+https://gitee.com/ljyzp/dsh-turn.git#master
 ## 诊断
 
 插件保留最近 200 条 pointerdown / wheel / step / load / disarm 事件到
-`window.__DSH_JUMP_DEBUG__`，只含元素 tag/class 和 scrollTop/轮次，不含消息内容。
+`window.__DSH_TURN_DEBUG__`，只含元素 tag/class 和 scrollTop/轮次，不含消息内容。
 如果真实 Firefox 里仍复现，刷新后重试一次，在 DevTools Console 执行
-`copy(JSON.stringify(window.__DSH_JUMP_DEBUG__))`，把结果发回来即可定位问题。
+`copy(JSON.stringify(window.__DSH_TURN_DEBUG__))`，把结果发回来即可定位问题。
 
 ## 许可证
 

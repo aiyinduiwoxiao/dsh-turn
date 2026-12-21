@@ -1,25 +1,44 @@
-# DSH Turn（npm 包名 `dsh-turn`）
+# DSH Turn
 
 Copyright (C) 2026 刘俊彦（字镇朴）  
 许可：GNU Affero General Public License v3.0 或更高版本（AGPL-3.0-or-later），完整条款见 [LICENSE](LICENSE)。
 
 仓库：<https://gitee.com/ljyzp/dsh-turn>
 
+> **尚未发布到 npm**：在 DSH「插件」→「添加插件」里直接填包名 `dsh-turn` 会安装失败，
+> 请使用下方「安装与发布状态」里的 Gitee 地址安装。
 
-按住鼠标左键或中键再推滚轮，按“对话轮”前进/后退；默认“半步”会在每轮正文开头也停一次。按住约 0.5 秒（或单击后稍等）还会在会话右侧显示可点击的轮次目录。
+按住鼠标右键再推滚轮，按“对话轮”前进/后退；默认“半步”会在每轮正文开头也停一次。左键按住约 0.5 秒（或单击后稍等）还会在会话右侧显示可点击的轮次目录。
 上栏同时提供一个“目标电梯”：显示当前/目标轮和目标标题，支持输入或悬浮滚轮设定目标，并直接跳到已加载或未加载的轮次。
 
 这是给 DeepSeek Harness Web 客户端用的一个浏览器端插件（Host 侧只是一个空挂载点），
 不改 DSH 核心，也没有构建步骤：`lib/client.js` 就是最终产物。
 除了轮次手势，它还负责 `?session=` 会话深链接和 `?dsh-turn=` 轮次定位。
 
+## 安装与发布状态
+
+**尚未发布到 npm**：本项目目前没有发布到 npm，所以在插件管理器的「添加插件」里直接输入包名 `dsh-turn` 会安装失败。npm 已不再允许新配置 Authenticator App（TOTP），2FA 只支持 WebAuthn 安全密钥或通行密钥；这对没有硬件密钥、使用 Linux 或旧设备的用户存在使用门槛，相关社区讨论见 [feedback on announced plan to kill TOTP](https://github.com/orgs/community/discussions/174505) 和 [Why is npm getting rid of TOTP as 2FA authentication method?](https://github.com/orgs/community/discussions/178148)，规则见 [About two-factor authentication](https://docs.npmjs.com/about-two-factor-authentication)。npm 也计划在 2027 年 1 月停用可绕过 2FA 的直接发布 token。因此先通过 Gitee 直接分发，等有合适且低门槛的发布方式后再考虑 npm。
+
+主仓库：[Gitee dsh-turn](https://gitee.com/ljyzp/dsh-turn)
+
+在 DSH Web 中安装：左侧「插件」→「添加插件」，填入：
+
+```text
+git+https://gitee.com/ljyzp/dsh-turn.git#master
+```
+
+安装后启用插件即可。如果希望插件页把新版本识别为可更新，请改用固定到 40 位 commit 的地址（`git+https://gitee.com/ljyzp/dsh-turn.git#<完整 commit>`）；后续可以通过自定义插件索引分发带版本号的新 commit。
+
+开发环境也可以用 `link:` 方式把本包加入 `~/.dsh/profiles/web/package.json` 的依赖与 `dsh.profile.bundles`，再在插件页启用。
+
 ## 操作
 
 | 操作 | 行为 |
 | --- | --- |
 | 普通滚轮 | 保持原生像素滚动，不受影响 |
-| 按住左键或中键 + 滚轮向下 | 跳到下一步：默认依次经过轮次起点、该轮正文开头、下一轮起点 |
-| 按住左键或中键 + 滚轮向上 | 跳到上一步（反向经过正文开头和轮次起点） |
+| 按住右键 + 滚轮向下 | 跳到下一步：默认依次经过轮次起点、该轮正文开头、下一轮起点 |
+| 按住右键 + 滚轮向上 | 跳到上一步（反向经过正文开头和轮次起点） |
+| 按住右键 + 滚轮期间 | 不弹出右键菜单（需要菜单时用 Ctrl+右键） |
 | 目录标题栏“半步” | 开关正文开头的停靠：开启时一轮两步，关闭后一轮一步；保存在浏览器本地 |
 | 已在第一轮继续向上 | 滚到会话顶部 |
 | 已在最后一轮继续向下 | 滚到会话底部 |
@@ -33,15 +52,18 @@ Copyright (C) 2026 刘俊彦（字镇朴）
 | 悬停上栏“目标”数字 + 滚轮 | 目标 ±1，停约 250ms 后前往 |
 | 单击上栏目标数字 | 选中编辑；Enter 或失焦后前往，Esc 取消 |
 | 目标轮次尚未加载 | 优先驱动右侧轨道的“加载并跳转”，必要时逐页兜底 |
+| 左键或中键 + 滚轮 | 不切换轮次，保持原生滚动 |
+
+右键 + 滚轮触发手势时，插件会阻止浏览器右键菜单和 DSH 的文字交互菜单弹出。会话区内按下右键即进入手势准备：在按下右键就触发菜单的平台上，普通右键菜单也会被手势占用；需要右键菜单时按住 Ctrl 再右键（或使用键盘菜单键）。会话区之外的普通右键不受影响。
 
 默认开启的“半步”把每轮分成两个停靠点：轮次起点（有用户/steering 输入时停在该输入行）和
 **正文开头**（该轮最后一条可见助手回复，即 `data-chat-flow-kind="assistant-step"` 且
 `data-chat-group-part="response"` 的行开头）。没有可见回复的轮次只有轮次起点；
 落在正文开头时 HUD 显示“第 N 轮 · 正文”。目录、上栏目标电梯和外部 `goto` 仍定位到
-轮次起点，半步只影响按住左键/中键的滚轮手势。切换选项会立即让下一次滚轮重新收集停靠点。
+轮次起点，半步只影响按住右键的滚轮手势。切换选项会立即让下一次滚轮重新收集停靠点。
 选项保存在浏览器 `localStorage` 的 `dsh-turn:halfStep`（`1` 开 / `0` 关），默认开启。
 
-按住左键或中键滚动时，会话区右侧会短暂显示 `第 N 轮`（会话内绝对轮次号）；目录打开时 HUD 让位给目录。
+按住右键滚动时，会话区右侧会短暂显示 `第 N 轮`（会话内绝对轮次号）；目录打开时 HUD 让位给目录。
 所有跳转（手势、目录、目标电梯、外部 API）都是**直接设置 `scrollTop`**，不做 smooth 滚动；
 未加载目标先由 DSH 加载，落地后同样直接到达，和 DSH 自带右侧轮次选择器的观感一致。
 滚轮增量同时兼容 Chrome 的像素模式、Firefox 的行模式（`DOM_DELTA_LINE`）和触控板的小增量。
@@ -49,7 +71,7 @@ Copyright (C) 2026 刘俊彦（字镇朴）
 目录显示在“内容宽度调整线”右侧，宽度随窗口自适应；窗口较窄时使用紧凑样式，标题仍可读但会截断。
 高度上限对齐到用户输入框上方并留 8px，不再固定 520px；轮次多时目录内部滚动，不会压住输入区。
 目录中的当前轮会随滚动高亮，并自动滚到可见位置。目录的触发面覆盖工具行/按钮等非输入区域，
-鼠标停在按钮上向上滚也能带出目录；**按住左键或中键 + 滚轮的手势也可以从工具行/按钮起手**，
+鼠标停在按钮上向上滚也能带出目录；**按住右键 + 滚轮的手势也可以从工具行/按钮起手**，
 只有输入区和宽度调整手柄被排除。
 
 目录可以连续点击多轮：窗口的 capture `blur` 也会收到按钮等子元素失焦，旧逻辑误把
@@ -63,7 +85,7 @@ Copyright (C) 2026 刘俊彦（字镇朴）
 历史分页也做了提前量：距顶部约 1.6 屏、且滚动停稳约 180ms（或触发 `scrollend`）时，
 自动点一次“加载更早”，每次只加载一页并冷却约 900ms。冷却后如果仍停在阈值内，会主动
 再检查一次并继续补页，最多连续 3 页（`OLDER_FOLLOWUP_LIMIT`），避免快速滚到顶部后因为
-没有新的 scroll 事件而卡住；离开阈值后计数重置。空闲会话中，按住左键或中键的手势期间也会在滚动停稳后补页；
+没有新的 scroll 事件而卡住；离开阈值后计数重置。空闲会话中，按住右键的手势期间也会在滚动停稳后补页；
 如果 DSH 在加载时重渲染卷轴节点，下一次滚轮会重新绑定到当前卷轴，同一次按住不会中断。
 流式回合中不自动补页（见下一段）。页面打开时如果会话恢复在靠近顶部的位置，也会在约 1.2 秒后补一页。
 加载或流式内容导致 DOM 变动时，手势会丢弃缓存的轮次锚点并重新收集，避免滚到已卸载的旧行。
@@ -131,8 +153,8 @@ window.postMessage({ type: "dsh-turn:goto", turn: 5 }, location.origin);
 如果加载后直接落到顶部、没有经过“接近”阈值的滚动过程，插件会在冷却结束后主动补一次检查，
 所以不会因为缺少 scroll 事件而停在按钮前；连续最多自动补 3 页。
 
-按住左键或中键开始滚动后，插件会清空已有选区并临时禁用会话区文字选择（`data-dsh-turn-gesture`），
-松开左键即恢复；普通拖动选择文本不会触发目录（移动超过 8px 会取消点击计时）。
+按住右键开始滚动后，插件会清空已有选区并临时禁用会话区文字选择（`data-dsh-turn-gesture`），
+松开右键即恢复；左键普通拖动选择文本不会触发目录（移动超过 8px 会取消点击计时）。
 
 ## 右侧轨道
 
@@ -142,7 +164,7 @@ window.postMessage({ type: "dsh-turn:goto", turn: 5 }, location.origin);
 
 ## 为什么需要插件
 
-“按住左键 + 滚轮”和“延迟打开目录”都是交互逻辑，纯 CSS 做不到；DSH Web 也没有内置的“自定义 JS”入口。
+“按住右键 + 滚轮”和“延迟打开目录”都是交互逻辑，纯 CSS 做不到；DSH Web 也没有内置的“自定义 JS”入口。
 实现方式有两种：
 
 1. 浏览器用户脚本（Tampermonkey 等）——不用装 DSH 插件，但只对装了脚本管理器的浏览器生效；
@@ -163,7 +185,7 @@ window.postMessage({ type: "dsh-turn:goto", turn: 5 }, location.origin);
   改动通过 HMR 生效，刷新页面加载最新 bundle。
 - **不碰核心**：不注册 Host 服务/工具/模型可见能力，只在浏览器里监听事件、注入少量 CSS 和节点。
 - **浏览器侧组件**：
-  - 轮次手势：按住左键 + 滚轮，兼容像素/行模式，维护轮次锚点；
+  - 轮次手势：按住右键 + 滚轮，兼容像素/行模式，维护轮次锚点；
   - 半步停靠：默认在每轮正文开头多停一次，目录标题栏可开关并持久化；
   - 右侧轮次目录：首次上滚/单击/按住打开，当前轮高亮，点击跳转；
   多行连续点击，窗口 blur 与子元素 blur 已区分；
@@ -175,22 +197,6 @@ window.postMessage({ type: "dsh-turn:goto", turn: 5 }, location.origin);
   - 覆盖层/多卷轴解析，以及加载重渲染后的卷轴重绑定；
   - 有界调试缓冲 `window.__DSH_TURN_DEBUG__`。
 - **可调常量**：都在 `lib/client.js` 顶部（阈值、延迟、冷却、HUD 时长等）。
-
-## 安装与发布状态
-
-**暂缓在 npm 发布**：本项目目前没有发布到 npm。npm 已不再允许新配置 Authenticator App（TOTP），2FA 只支持 WebAuthn 安全密钥或通行密钥；这对没有硬件密钥、使用 Linux 或旧设备的用户存在使用门槛，相关社区讨论见 [feedback on announced plan to kill TOTP](https://github.com/orgs/community/discussions/174505) 和 [Why is npm getting rid of TOTP as 2FA authentication method?](https://github.com/orgs/community/discussions/178148)，规则见 [About two-factor authentication](https://docs.npmjs.com/about-two-factor-authentication)。npm 也计划在 2027 年 1 月停用可绕过 2FA 的直接发布 token。因此先通过 Gitee 直接分发，等有合适且低门槛的发布方式后再考虑 npm。
-
-主仓库：[Gitee dsh-turn](https://gitee.com/ljyzp/dsh-turn)
-
-在 DSH Web 中安装：左侧「插件」→「添加插件」，填入：
-
-```text
-git+https://gitee.com/ljyzp/dsh-turn.git#master
-```
-
-安装后启用插件即可。如果希望插件页把新版本识别为可更新，请改用固定到 40 位 commit 的地址（`git+https://gitee.com/ljyzp/dsh-turn.git#<完整 commit>`）；后续可以通过自定义插件索引分发带版本号的新 commit。
-
-开发环境也可以用 `link:` 方式把本包加入 `~/.dsh/profiles/web/package.json` 的依赖与 `dsh.profile.bundles`，再在插件页启用。
 
 ## 已知边界
 
@@ -210,7 +216,7 @@ git+https://gitee.com/ljyzp/dsh-turn.git#master
 
 ## 活动会话观察
 
-在正在流式输出的活动会话里实测：按住左键上滚会离开尾部，DSH 的跟随逻辑停止下拉；
+在正在流式输出的活动会话里实测：按住右键上滚会离开尾部，DSH 的跟随逻辑停止下拉；
 新内容继续增长时阅读位置保持在目标轮，目录的当前轮高亮也保持正确。松开后目录约 3.2 秒淡出，轨道恢复。
 
 ## 诊断

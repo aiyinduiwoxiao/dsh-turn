@@ -4,7 +4,7 @@
 版权所有 (C) 2026 刘俊彦（字镇朴）  
 许可：GNU Affero General Public License v3.0 或更高版本（AGPL-3.0-or-later），完整条款见 [LICENSE](LICENSE)。
 
-仓库：<https://github.com/aiyinduiwoxiao/dsh-turn> · <https://gitee.com/ljyzp/dsh-turn>
+仓库：<https://gitee.com/ljyzp/dsh-turn> · <https://github.com/aiyinduiwoxiao/dsh-turn>
 
 > **尚未发布到 npm**：在 DSH「插件」→「添加插件」里直接填包名 `dsh-turn` 会安装失败，
 > 请使用下方「安装与发布状态」里的 Gitee 地址安装。

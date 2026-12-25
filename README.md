@@ -25,7 +25,7 @@
 在 DSH Web 中安装：左侧「插件」→「添加插件」，填入：
 
 ```text
-git+https://gitee.com/ljyzp/dsh-turn.git#master
+git+https://gitee.com/ljyzp/dsh-turn.git#main
 ```
 
 安装后启用插件即可。如果希望插件页把新版本识别为可更新，请改用固定到 40 位 commit 的地址（`git+https://gitee.com/ljyzp/dsh-turn.git#<完整 commit>`）；后续可以通过自定义插件索引分发带版本号的新 commit。

@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Turn navigation",
+    "description": "Hold the right mouse button and scroll to step backward or forward by conversation turn, with optional page-by-page skimming of the answer. Hold or briefly click the left button to show a clickable turn directory beside the answer, and use the target elevator in the top bar to jump to a turn. Also handles ?session= and ?dsh-turn= deep links."
+  }
+}

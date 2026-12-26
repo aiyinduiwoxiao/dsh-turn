@@ -1,0 +1,18 @@
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="dsh-turn-bars" x1="4.5" y1="8.2" x2="19" y2="27.8" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#86B8F5"/>
+      <stop offset="1" stop-color="#4A65E8"/>
+    </linearGradient>
+    <linearGradient id="dsh-turn-wheel" x1="23.25" y1="7.8" x2="32.25" y2="28.2" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#67C7FE"/>
+      <stop offset="1" stop-color="#3F5FD8"/>
+    </linearGradient>
+  </defs>
+  <rect x="4.5" y="8.2" width="14" height="4.2" rx="2.1" fill="url(#dsh-turn-bars)"/>
+  <rect x="4.5" y="15.9" width="10" height="4.2" rx="2.1" fill="url(#dsh-turn-bars)" fill-opacity="0.7"/>
+  <rect x="4.5" y="23.6" width="14" height="4.2" rx="2.1" fill="url(#dsh-turn-bars)" fill-opacity="0.85"/>
+  <rect x="23.25" y="7.8" width="9" height="20.4" rx="4.5" fill="url(#dsh-turn-wheel)"/>
+  <path d="M25.55 16.1 27.75 13.1 29.95 16.1" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M25.55 19.9 27.75 22.9 29.95 19.9" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -16,6 +16,10 @@
 不改 DSH 核心，也没有构建步骤：`lib/client.js` 就是最终产物。
 除了轮次手势，它还负责 `?session=` 会话深链接和 `?dsh-turn=` 轮次定位。
 
+## 相关项目
+
+- [Page Turn（网页分段滚轮）](https://gitee.com/ljyzp/page-turn)：同样的“按住右键 + 滚轮”手势，但面向任意网页，在页面顶部 / 视频 / 评论区 / 页底之间跳转。DSH Turn 只处理 DSH Web 的对话轮，并额外提供半步 / 速览、轮次目录和目标电梯；Page Turn 检测到 `window.__DSH_TURN__` 时会自动停用，两者不会重复响应手势。
+
 ## 安装与发布状态
 
 **尚未发布到 npm**：本项目目前没有发布到 npm，所以在插件管理器的「添加插件」里直接输入包名 `dsh-turn` 会安装失败。npm 已不再允许新配置 Authenticator App（TOTP），2FA 只支持 WebAuthn 安全密钥或通行密钥；这对没有硬件密钥、使用 Linux 或旧设备的用户存在使用门槛，相关社区讨论见 [feedback on announced plan to kill TOTP](https://github.com/orgs/community/discussions/174505) 和 [Why is npm getting rid of TOTP as 2FA authentication method?](https://github.com/orgs/community/discussions/178148)，规则见 [About two-factor authentication](https://docs.npmjs.com/about-two-factor-authentication)。npm 也计划在 2027 年 1 月停用可绕过 2FA 的直接发布 token。因此先通过 Gitee 直接分发，等有合适且低门槛的发布方式后再考虑 npm。
